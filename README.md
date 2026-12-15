@@ -10,4 +10,10 @@ The shared Rust layer supplies CI, format and lint settings, and version tagging
 
 The binary name defaults to the repository name. Set the GitHub Actions variable `RUST_GUI_BIN_NAME` if the names differ. Tag pushes create a GitHub Release. Publishing to crates.io is opt-in: set `RUST_GUI_PUBLISH=true` and provide the `CARGO_REGISTRY_TOKEN` secret to enable it. The toolkit, artwork, Windows resource script, and native runtime dependencies belong to the application.
 
+## Native build dependencies
+
+To install native build dependencies, commit a repository-owned composite action at `.github/actions/setup-build-deps/action.yml`. The desktop release workflow runs it after checkout and Rust toolchain setup, before building on each matrix runner and before `cargo publish` when publishing is enabled (Cargo normally verifies the package by building it). The asset-only release job does not run it.
+
+The file's presence is the only opt-in: the workflow skips the step if the file is absent and passes no inputs or extra variables. Use `runner.os` in the action to install only the packages needed on each OS; the publish job has no matrix context. Keep Cargo build outputs under the checkout's `target/` directory, where archive steps expect them, and do not rely on a shared build cache.
+
 MIT.
